@@ -125,7 +125,18 @@
                 <option value="5">5 çizgi</option>
               </select>
             </label>
+            <label class="control-field">
+              <span>Play Style</span>
+              <select id="styleSelect">
+                <option value="balanced" selected>Balanced · Dengeli</option>
+                <option value="aggressive">Aggressive · Atak odaklı</option>
+                <option value="defensive">Defensive · Temkinli</option>
+                <option value="tactical">Tactical · Taktik tarama</option>
+                <option value="positional">Positional · Konumsal</option>
+              </select>
+            </label>
           </div>
+          <div class="style-description" id="styleDescription">Dengeli derinlik ve üç aday çizgiyle genel konum analizi.</div>
           <div class="button-row analysis-buttons">
             <button class="button primary grow" id="analyzeBtn" type="button" disabled>Analizi başlat</button>
             <button class="button stop-button" id="stopBtn" type="button" disabled>Durdur</button>

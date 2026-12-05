@@ -202,3 +202,10 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .eval-white-fill { will-change: height; }
 .eval-score { font-variant-numeric: tabular-nums; }
+
+.eval-note {
+  color: #8291a4;
+  font-size: 8px;
+  line-height: 1.45;
+  margin-top: 9px;
+}

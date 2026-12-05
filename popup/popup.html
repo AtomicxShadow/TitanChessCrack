@@ -1,45 +1,47 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="popup.css">
+    <title>Titan Chess</title>
 </head>
 <body>
     <div class="popup-container">
         <div class="popup-header">
             <div class="popup-title">TITAN CHESS</div>
-            <div class="popup-subtitle">FREE CHESS ANALYZER</div>
+            <div class="popup-subtitle">LOCAL CHESS ANALYSIS</div>
         </div>
 
         <div class="popup-status">
             <span class="popup-dot" id="statusDot"></span>
-            <span class="popup-status-text" id="statusText">Stockfish Engine Ready</span>
+            <span class="popup-status-text" id="statusText">Motor, Lab açıldığında başlatılır</span>
         </div>
 
         <div class="popup-info">
             <div class="popup-row">
                 <span class="popup-label">ENGINE</span>
-                <span class="popup-value">STOCKFISH (LOCAL)</span>
+                <span class="popup-value">STOCKFISH WASM</span>
             </div>
             <div class="popup-row">
-                <span class="popup-label">ELO RANGE</span>
-                <span class="popup-value">1000 - 3000</span>
+                <span class="popup-label">ANALYSIS</span>
+                <span class="popup-value">OFFLINE / LOCAL</span>
             </div>
             <div class="popup-row">
-                <span class="popup-label">CURRENT ELO</span>
+                <span class="popup-label">CANDIDATE LINES</span>
+                <span class="popup-value">UP TO 5</span>
+            </div>
+            <div class="popup-row">
+                <span class="popup-label">CURRENT LEVEL</span>
                 <span class="popup-value" id="currentElo">1000 (BRONZE)</span>
-            </div>
-            <div class="popup-row">
-                <span class="popup-label">TIER</span>
-                <span class="popup-value popup-free">FREE</span>
             </div>
         </div>
 
-        <div class="popup-tip">Open chess.com to use the overlay widget</div>
+        <div class="popup-tip">FEN pozisyonlarını cihazında analiz et; canlı oyun sayfalarına bağlanmaz.</div>
 
         <div class="popup-upgrade">
-            <div class="popup-upgrade-text">⭐ Unlock ELO 2500, Eval Bar, Titan_Chess Engines & more</div>
-            <button class="popup-upgrade-btn" id="upgradeBtn">UPGRADE TO PREMIUM</button>
+            <div class="popup-upgrade-text">♟ Gerçek değerlendirme çubuğu · Mat analizi · Çoklu varyasyon · FEN tahtası</div>
+            <button class="popup-upgrade-btn" id="openAnalysisLab">OPEN TITAN CHESS LAB</button>
         </div>
     </div>
 

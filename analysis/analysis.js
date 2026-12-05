@@ -85,6 +85,8 @@
     const board = [];
     let whiteKings = 0;
     let blackKings = 0;
+    let whiteKingSquare = null;
+    let blackKingSquare = null;
 
     for (let rankIndex = 0; rankIndex < 8; rankIndex += 1) {
       const rank = ranks[rankIndex];
@@ -106,16 +108,29 @@
         if (fileCount > 8) throw new Error("Bir yatay sırada 8'den fazla kare var.");
       }
       if (fileCount !== 8) throw new Error("Her yatay sıra tam 8 kare olmalı.");
+      if (row.includes("K")) whiteKingSquare = { rank: 8 - rankIndex, file: row.indexOf("K") };
+      if (row.includes("k")) blackKingSquare = { rank: 8 - rankIndex, file: row.indexOf("k") };
       board.push(row);
     }
 
     if (activeColor !== "w" && activeColor !== "b") throw new Error("Sıra bilgisi 'w' veya 'b' olmalı.");
     if (whiteKings !== 1 || blackKings !== 1) throw new Error("Pozisyonda tam olarak bir beyaz ve bir siyah şah bulunmalı.");
+    if (Math.abs(whiteKingSquare.rank - blackKingSquare.rank) <= 1 &&
+        Math.abs(whiteKingSquare.file - blackKingSquare.file) <= 1) {
+      throw new Error("Şahlar birbirine bitişik olamaz.");
+    }
+    if (board[0].some((piece) => piece === "P") || board[7].some((piece) => piece === "p")) {
+      throw new Error("Piyonlar ilk veya son yatay sırada bulunamaz.");
+    }
 
     if (castling !== "-") {
       if (!/^[KQkq]+$/.test(castling) || new Set(castling).size !== castling.length) {
         throw new Error("Rok alanı yalnızca K, Q, k, q veya '-' içerebilir.");
       }
+      if (castling.includes("K") && !(board[7][4] === "K" && board[7][7] === "R")) throw new Error("Beyaz kısa rok hakkı taş yerleşimiyle uyuşmuyor.");
+      if (castling.includes("Q") && !(board[7][4] === "K" && board[7][0] === "R")) throw new Error("Beyaz uzun rok hakkı taş yerleşimiyle uyuşmuyor.");
+      if (castling.includes("k") && !(board[0][4] === "k" && board[0][7] === "r")) throw new Error("Siyah kısa rok hakkı taş yerleşimiyle uyuşmuyor.");
+      if (castling.includes("q") && !(board[0][4] === "k" && board[0][0] === "r")) throw new Error("Siyah uzun rok hakkı taş yerleşimiyle uyuşmuyor.");
     }
 
     if (enPassant !== "-") {
@@ -194,7 +209,8 @@
   }
 
   function convertMove(move) {
-    if (!move || move === "(none)" || move === "0000") return "Yasal hamle yok";
+    if (!move) return "Hamle bekleniyor";
+    if (move === "(none)" || move === "0000") return "Yasal hamle yok";
     const match = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(move);
     if (!match) return move;
     return match[1] + " → " + match[2] + (match[3] ? "=" + match[3].toUpperCase() : "");
@@ -433,6 +449,17 @@
           if (pendingSearch) beginPendingSearch();
           return;
         }
+        if (line.includes("CRITICAL ERROR")) {
+          pendingSearch = null;
+          running = false;
+          clearTimeout(searchTimer);
+          clearInterval(progressTimer);
+          setStatus("Pozisyon motor tarafından reddedildi", "error");
+          els.analyzeBtn.disabled = true;
+          els.stopBtn.disabled = true;
+          els.analysisHint.textContent = line;
+          return;
+        }
         if (line.startsWith("info ")) {
           parseInfoLine(line);
           return;
@@ -548,7 +575,7 @@
 
     currentPosition = position;
     renderBoard(position);
-    setFenMessage("Pozisyon geçerli.", "success");
+    setFenMessage("FEN biçimi ve temel taş yerleşimi doğru.", "success");
     savePreferences();
 
     if (!ready || !worker) {
@@ -602,7 +629,7 @@
       const position = parseFen(els.fenInput.value);
       currentPosition = position;
       renderBoard(position);
-      setFenMessage("FEN geçerli · " + (position.activeColor === "w" ? "Beyaz" : "Siyah") + " oynayacak.", "success");
+      setFenMessage("FEN biçimi doğru · " + (position.activeColor === "w" ? "Beyaz" : "Siyah") + " oynayacak.", "success");
       savePreferences();
       return true;
     } catch (error) {

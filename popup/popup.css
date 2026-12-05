@@ -149,3 +149,9 @@ body {
     transform: translateY(-1px);
     box-shadow: 0 5px 16px rgba(255, 215, 0, 0.6);
 }
+
+
+/* The engine is initialized on demand inside the Lab page. */
+.popup-dot { background: #d6a75e; box-shadow: 0 0 8px rgba(214, 167, 94, .55); }
+.popup-status-text { color: #d7b56d; }
+.popup-free { color: #d7b56d; }

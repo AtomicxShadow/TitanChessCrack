@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1018">
+  <title>Titan Chess Lab</title>
+  <link rel="stylesheet" href="analysis.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <div class="brand-title">TITAN CHESS <span>LAB</span></div>
+          <div class="brand-subtitle">LOCAL STOCKFISH ANALYSIS</div>
+        </div>
+      </div>
+      <div class="engine-state" id="engineStatus" role="status" aria-live="polite">
+        <span class="status-light" id="statusLight"></span>
+        <span id="statusText">Motor başlatılıyor…</span>
+      </div>
+    </header>
+
+    <main class="lab-layout">
+      <section class="left-column">
+        <section class="panel board-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">POSITION VIEWER</div>
+              <h1>Satranç tahtası</h1>
+            </div>
+            <div class="turn-pill" id="turnLabel">BEYAZ SIRADA</div>
+          </div>
+          <div class="board-frame">
+            <div class="board-coordinates ranks" aria-hidden="true">
+              <span>8</span><span>7</span><span>6</span><span>5</span>
+              <span>4</span><span>3</span><span>2</span><span>1</span>
+            </div>
+            <div class="board-and-files">
+              <div class="board-grid" id="chessBoard" role="img" aria-label="FEN pozisyonunun satranç tahtası"></div>
+              <div class="board-coordinates files" aria-hidden="true">
+                <span>a</span><span>b</span><span>c</span><span>d</span>
+                <span>e</span><span>f</span><span>g</span><span>h</span>
+              </div>
+            </div>
+          </div>
+          <div class="board-caption">
+            <span class="caption-dot"></span>
+            <span>Tahta yalnızca görüntüleme içindir; pozisyonu FEN alanından değiştir.</span>
+          </div>
+        </section>
+
+        <section class="panel fen-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <div class="eyebrow">POSITION INPUT</div>
+              <h2>FEN pozisyonu</h2>
+            </div>
+            <button class="text-button" id="resetFenBtn" type="button">Başlangıç konumu</button>
+          </div>
+          <label class="sr-only" for="fenInput">FEN pozisyonu</label>
+          <textarea id="fenInput" spellcheck="false" autocomplete="off" autocapitalize="off">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</textarea>
+          <div class="fen-actions">
+            <div class="field-message" id="fenMessage">FEN biçimi kontrol edilmeye hazır.</div>
+            <div class="button-row">
+              <button class="button secondary" id="copyFenBtn" type="button">FEN'i kopyala</button>
+              <button class="button primary" id="loadFenBtn" type="button">Pozisyonu yükle</button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel evaluation-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <div class="eyebrow">LIVE EVALUATION</div>
+              <h2>Değerlendirme</h2>
+            </div>
+            <span class="depth-chip" id="depthLabel">DEPTH —</span>
+          </div>
+          <div class="evaluation-layout">
+            <div class="eval-bar" aria-label="Beyaz lehine değerlendirme oranı">
+              <div class="eval-black-label" id="blackPercent">50%</div>
+              <div class="eval-white-fill" id="whiteFill"></div>
+              <div class="eval-white-label" id="whitePercent">50%</div>
+            </div>
+            <div class="eval-readout">
+              <div class="eval-score" id="evalScore">0.00</div>
+              <div class="eval-perspective" id="evalPerspective">Eşit konum</div>
+              <div class="eval-explainer" id="evalExplainer">Analiz başladığında Stockfish değerlendirmesi burada görünür.</div>
+            </div>
+          </div>
+          <div class="metrics-row">
+            <div><span class="metric-label">DERİNLİK</span><strong id="metricDepth">—</strong></div>
+            <div><span class="metric-label">SÜRE</span><strong id="metricTime">—</strong></div>
+            <div><span class="metric-label">NPS</span><strong id="metricNps">—</strong></div>
+          </div>
+        </section>
+
+        <section class="panel controls-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <div class="eyebrow">ENGINE CONFIGURATION</div>
+              <h2>Analiz ayarları</h2>
+            </div>
+          </div>
+          <div class="control-grid">
+            <label class="control-field">
+              <span>Analiz profili</span>
+              <select id="profileSelect">
+                <option value="quick">Hızlı analiz</option>
+                <option value="balanced" selected>Dengeli analiz</option>
+                <option value="deep">Derin analiz</option>
+              </select>
+            </label>
+            <label class="control-field">
+              <span>Aday varyasyon</span>
+              <select id="multiPvSelect">
+                <option value="1">1 çizgi</option>
+                <option value="2">2 çizgi</option>
+                <option value="3" selected>3 çizgi</option>
+                <option value="5">5 çizgi</option>
+              </select>
+            </label>
+          </div>
+          <div class="button-row analysis-buttons">
+            <button class="button primary grow" id="analyzeBtn" type="button" disabled>Analizi başlat</button>
+            <button class="button stop-button" id="stopBtn" type="button" disabled>Durdur</button>
+          </div>
+          <div class="analysis-progress" aria-hidden="true"><div id="progressFill"></div></div>
+          <div class="analysis-hint" id="analysisHint">Motor hazır olduğunda bir FEN konumunu analiz edebilirsin.</div>
+        </section>
+
+        <section class="panel lines-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <div class="eyebrow">CANDIDATE MOVES</div>
+              <h2>Aday varyasyonlar</h2>
+            </div>
+            <span class="line-count" id="lineCount">0 / 3</span>
+          </div>
+          <div class="candidate-list" id="candidateList">
+            <div class="empty-state">
+              <div class="empty-icon">♟</div>
+              <strong>Henüz analiz yok</strong>
+              <span>Bir pozisyon yükle ve analizi başlat.</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      <span>♟</span>
+      <span>Analiz cihazında, yerel Stockfish motoruyla çalışır. Canlı oyun sayfalarına bağlanmaz.</span>
+    </footer>
+  </div>
+  <script src="analysis.js"></script>
+</body>
+</html>

@@ -138,6 +138,17 @@
       if (!/^[a-h][36]$/.test(enPassant) || enPassant[1] !== expectedRank) {
         throw new Error("Geçerken alma karesi, sıra bilgisiyle uyumlu değil.");
       }
+      const targetFile = enPassant.charCodeAt(0) - 97;
+      const targetRank = Number(enPassant[1]);
+      if (board[8 - targetRank][targetFile] !== null) {
+        throw new Error("Geçerken alma hedef karesi boş olmalı.");
+      }
+      if (activeColor === "w" && board[3][targetFile] !== "p") {
+        throw new Error("Geçerken alma alanında siyah piyon bulunamadı.");
+      }
+      if (activeColor === "b" && board[4][targetFile] !== "P") {
+        throw new Error("Geçerken alma alanında beyaz piyon bulunamadı.");
+      }
     }
 
     if (!/^\d+$/.test(halfmoveText) || !/^\d+$/.test(fullmoveText)) {

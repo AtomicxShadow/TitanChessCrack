@@ -232,6 +232,7 @@
     return pv.split(/\s+/).slice(0, 12).map(convertMove).join("  ·  ");
   }
 
+  // Stockfish UCI scores are side-to-move relative; flip them for a consistent White POV.
   function scoreFromWhitePerspective(score) {
     const direction = currentPosition && currentPosition.activeColor === "b" ? -1 : 1;
     return score.value * direction;

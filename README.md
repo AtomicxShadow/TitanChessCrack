@@ -29,6 +29,26 @@ Titan Chess FREE is a browser extension that overlays move suggestions on chess.
 - **Castling Tracking** — Detects when king/rook have moved to generate accurate FEN castling rights
 - **Mobile Compatible** — Works on mobile browsers that support extensions (e.g. Lemur Browser)
 
+
+## Titan Chess Lab — Offline Analysis
+
+The extension popup now opens a separate local analysis workspace.
+
+- Paste a complete six-field FEN to preview a position on the board.
+- Run Stockfish WASM locally with Quick, Balanced, or Deep analysis profiles.
+- View a white-perspective evaluation bar, centipawn scores, mate scores, depth, time, and node speed.
+- Compare up to five principal variations (MultiPV).
+- The lab stores its last FEN and analysis preferences locally in `chrome.storage.local`.
+
+### Open the Lab
+
+1. Load or refresh the extension from the project folder.
+2. Open the Titan Chess extension popup.
+3. Select **OPEN TITAN CHESS LAB**.
+4. Paste a FEN position and choose **Pozisyonu yükle**, then start the analysis.
+
+The lab is intentionally separate from live-game pages. It does not read a live board, inject moves, or automate play. It is intended for manually supplied study positions and post-game review. PGN import and full move-by-move game review are not included in this first Lab release.
+
 ## Installation
 
 ### Chrome / Edge / Brave / Lemur (Android)

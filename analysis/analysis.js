@@ -7,6 +7,30 @@
     balanced: { depth: 20, movetime: 4500, label: "Dengeli" },
     deep: { depth: 26, movetime: 9500, label: "Derin" }
   };
+  // Play Styles tune local analysis effort and candidate-line breadth.
+  // They do not claim to change Stockfish's underlying chess personality.
+  const STYLE_PRESETS = {
+    balanced: {
+      depthBonus: 0, timeMultiplier: 1, multiPv: 3,
+      description: "Dengeli derinlik ve üç aday çizgiyle genel konum analizi."
+    },
+    aggressive: {
+      depthBonus: 1, timeMultiplier: 1.12, multiPv: 3,
+      description: "Atak fikirlerini incelemek için biraz daha fazla arama süresi; motor yine nesnel en iyi çizgileri sıralar."
+    },
+    defensive: {
+      depthBonus: 2, timeMultiplier: 1.18, multiPv: 2,
+      description: "Savunma kaynaklarını daha derin incelemek için daha uzun arama ve daha az aday çizgi."
+    },
+    tactical: {
+      depthBonus: 2, timeMultiplier: 1.2, multiPv: 5,
+      description: "Taktik ihtimalleri karşılaştırmak için daha geniş, beş çizgili aday taraması."
+    },
+    positional: {
+      depthBonus: 4, timeMultiplier: 1.35, multiPv: 2,
+      description: "Konumsal devam yollarını daha derin incelemek için uzun arama ve iki ana çizgi."
+    }
+  };
   const PIECES = {
     K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
     k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟"
@@ -25,6 +49,8 @@
     copyFenBtn: $("copyFenBtn"),
     profileSelect: $("profileSelect"),
     multiPvSelect: $("multiPvSelect"),
+    styleSelect: $("styleSelect"),
+    styleDescription: $("styleDescription"),
     analyzeBtn: $("analyzeBtn"),
     stopBtn: $("stopBtn"),
     whiteFill: $("whiteFill"),
@@ -605,14 +631,15 @@
 
     clearAnalysisDisplay();
     const profile = currentProfile();
+    const style = STYLE_PRESETS[els.styleSelect.value] || STYLE_PRESETS.balanced;
     const multiPv = currentMultiPv();
     if (supportedOptions.has("MultiPV")) setOption("MultiPV", multiPv);
     pendingSearch = {
       fen: els.fenInput.value.trim(),
       position,
-      depth: profile.depth,
-      movetime: profile.movetime,
-      profileLabel: profile.label
+      depth: Math.min(30, profile.depth + style.depthBonus),
+      movetime: Math.round(profile.movetime * style.timeMultiplier),
+      profileLabel: profile.label + " · " + els.styleSelect.options[els.styleSelect.selectedIndex].text
     };
 
     els.analyzeBtn.disabled = true;
@@ -685,7 +712,8 @@
       chrome.storage.local.set({
         titanLabFen: els.fenInput.value.trim(),
         titanLabProfile: els.profileSelect.value,
-        titanLabMultiPv: els.multiPvSelect.value
+        titanLabMultiPv: els.multiPvSelect.value,
+        titanLabStyle: els.styleSelect.value
       });
     } catch (error) {
       console.warn("[Titan Chess Lab] Preferences could not be saved:", error);
@@ -698,7 +726,7 @@
       return;
     }
     try {
-      chrome.storage.local.get(["titanLabFen", "titanLabProfile", "titanLabMultiPv"], function (result) {
+      chrome.storage.local.get(["titanLabFen", "titanLabProfile", "titanLabMultiPv", "titanLabStyle"], function (result) {
         if (chrome.runtime && chrome.runtime.lastError) {
           loadPosition();
           return;
@@ -710,6 +738,10 @@
         if (["1", "2", "3", "5"].includes(String(result.titanLabMultiPv))) {
           els.multiPvSelect.value = String(result.titanLabMultiPv);
         }
+        if (result.titanLabStyle && STYLE_PRESETS[result.titanLabStyle]) {
+          els.styleSelect.value = result.titanLabStyle;
+        }
+        updateStyleDescription();
         loadPosition();
       });
     } catch (error) {
@@ -725,8 +757,19 @@
   els.copyFenBtn.addEventListener("click", copyFen);
   els.analyzeBtn.addEventListener("click", requestAnalysis);
   els.stopBtn.addEventListener("click", stopAnalysis);
+  function updateStyleDescription() {
+    const style = STYLE_PRESETS[els.styleSelect.value] || STYLE_PRESETS.balanced;
+    els.styleDescription.textContent = style.description;
+  }
+
   els.profileSelect.addEventListener("change", savePreferences);
   els.multiPvSelect.addEventListener("change", savePreferences);
+  els.styleSelect.addEventListener("change", function () {
+    const style = STYLE_PRESETS[els.styleSelect.value] || STYLE_PRESETS.balanced;
+    els.multiPvSelect.value = String(style.multiPv);
+    updateStyleDescription();
+    savePreferences();
+  });
   els.fenInput.addEventListener("keydown", function (event) {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();

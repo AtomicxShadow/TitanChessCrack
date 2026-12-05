@@ -177,3 +177,28 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.style-description {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding: 10px 11px;
+  border: 1px solid rgba(215,181,109,.16);
+  border-radius: 9px;
+  background: rgba(215,181,109,.055);
+  color: #b8c4d2;
+  font-size: 9px;
+  line-height: 1.55;
+}
+.eval-bar::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(20,25,31,.55);
+  pointer-events: none;
+}
+.eval-white-fill { will-change: height; }
+.eval-score { font-variant-numeric: tabular-nums; }

@@ -36,9 +36,10 @@ The extension popup now opens a separate local analysis workspace.
 
 - Paste a complete six-field FEN to preview a position on the board.
 - Run Stockfish WASM locally with Quick, Balanced, or Deep analysis profiles.
-- View a white-perspective evaluation bar, centipawn scores, mate scores, depth, time, and node speed.
+- View the Eval Bar with white-perspective centipawn/mate scores, depth, time, and node speed. The bar's percentage is a visual scale derived from the engine score, not a calibrated win probability.
 - Compare up to five principal variations (MultiPV).
-- The lab stores its last FEN and analysis preferences locally in `chrome.storage.local`.
+- Choose a Play Style preset: Balanced, Aggressive, Defensive, Tactical, or Positional. Presets adjust search depth/time and suggested MultiPV width; they do not claim to alter Stockfish's underlying evaluation model or imitate a human player's personality.
+- The lab stores its last FEN, analysis profile, Play Style, and MultiPV preference locally in `chrome.storage.local`.
 
 ### Open the Lab
 

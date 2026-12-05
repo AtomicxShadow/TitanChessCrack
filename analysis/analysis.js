@@ -29,6 +29,10 @@
     positional: {
       depthBonus: 4, timeMultiplier: 1.35, multiPv: 2,
       description: "Konumsal devam yollarını daha derin incelemek için uzun arama ve iki ana çizgi."
+    },
+    brilliant: {
+      depthBonus: 6, timeMultiplier: 1.55, multiPv: 5,
+      description: "Brilliant Deha: bu listedeki en yüksek arama bütçesi ve beş aday çizgi. Daha kapsamlı hesaplama sunar; ayrı bir Stockfish kişiliği veya garanti edilmiş doğru sonuç değildir."
     }
   };
   const PIECES = {
